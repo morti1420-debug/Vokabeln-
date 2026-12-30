@@ -81,7 +81,6 @@ export function upcomingLessons(vocabulary, state, count = 3) {
 
 function shortfallNotice(category, state) {
   const label = state.settings?.categoryLabels?.[category] ?? CATEGORIES[category].label;
-  if (state.settings?.course === 'zh-de') return `「${label}」类别里已经没有新单词了。`;
   return `In der Kategorie „${label}“ sind keine neuen Wörter mehr verfügbar.`;
 }
 

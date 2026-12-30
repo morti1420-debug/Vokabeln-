@@ -25,7 +25,7 @@ function newTest(type, vocabIds, now, extra, { sentences = 0, vocabById = null, 
   // Sentence questions are asked native → learned, like all questions.
   const deEn = new Set(order.filter((_, i) => dirs[i] === 'de-en'));
   const sentenceIds = new Set(
-    vocabById ? shuffle(from.filter((vid) => deEn.has(vid) && isShortSentence(vocabById.get(vid))), `${id}:sentence`).slice(0, sentences) : [],
+    vocabById ? shuffle(from.filter((vid) => deEn.has(vid) && isShortSentence(vocabById.get(vid)) && vocabById.get(vid).course !== 'de-ja'), `${id}:sentence`).slice(0, sentences) : [],
   );
   return {
     id,

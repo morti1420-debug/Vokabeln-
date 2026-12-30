@@ -71,7 +71,7 @@ const ARTICLES = /^(der|die|das|ein|eine|el|la)\s+/i;
 
 // The word to build: single words made of letters only (without "to " or an article), 3 to 12 letters.
 export function scrambleTarget(text) {
-  const word = String(text ?? '').trim().replace(/^to\s+/i, '').replace(ARTICLES, '');
+  const word = String(text ?? '').trim().replace(/\s*\([^)]*\)/g, '').replace(/^to\s+/i, '').replace(ARTICLES, '');
   return /^\p{L}{3,12}$/u.test(word) ? word : null;
 }
 

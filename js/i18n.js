@@ -1,9 +1,8 @@
 // UI texts. German is the default; English labels can be switched on in the settings.
 // Learning content (words, examples) is never translated by this file.
 
-import { zh } from './i18n-zh.js';
 
-export const LANGUAGES = { de: 'Deutsch', en: 'English', zh: '中文' };
+export const LANGUAGES = { de: 'Deutsch', en: 'English' };
 
 const de = {
   'nav.home': 'Start',
@@ -1079,19 +1078,19 @@ const de = {
   'audio.help.quota.shared': 'Das ElevenLabs-Guthaben des Betreibers ist aufgebraucht. Bis es zurückgesetzt wird, spricht die Gerätestimme.',
   'lang.name.en': 'Englisch',
   'lang.name.de': 'Deutsch',
-  'lang.name.zh': 'Chinesisch',
   'set.accentDE': 'Deutschland (DE)',
   'set.accentAT': 'Österreich (AT)',
   'set.course': 'Lernkurs',
   'set.courseHint': 'Jeder Kurs hat seinen eigenen Wortschatz und Lernstand. Beim Wechseln geht nichts verloren – du kannst jederzeit zurück.',
   'set.courseLink': 'Link zum Kurs „{name}“ kopieren',
   'set.courseLinkCopied': 'Link kopiert – du kannst ihn verschicken.',
+  'course.de-ja': 'Japanisch lernen (für Deutschsprachige)',
+  'course.de-jaHint': 'Japanisch in Kana und Umschrift mit deutschen Übersetzungen',
+  'course.switch.de-ja': 'Deutsch · Japanisch lernen',
+  'set.accentJP': 'Japanisch',
   'course.de-en': 'Englisch lernen (für Deutschsprachige)',
   'course.de-enHint': 'Englisch mit deutschen Übersetzungen',
-  'course.zh-de': '学德语 – Deutsch lernen (für Chinesischsprachige)',
-  'course.zh-deHint': 'Deutsch mit chinesischer Oberfläche und chinesischen Übersetzungen',
-  'course.question': 'Lernst du Deutsch und sprichst Chinesisch?',
-  'course.switch.zh-de': '中文 · 学德语 (Deutsch lernen mit Chinesisch)',
+  'course.question': 'Eine andere Sprache lernen?',
   'course.switch.de-en': 'Deutsch · Englisch lernen',
   'set.audioMaster': 'Sprachausgabe (Vorlesen)',
   'set.audioMasterHint': 'An: Du kannst dir Wörter und Sätze vorlesen lassen. Aus: Die App bleibt komplett still – es gibt keine Vorlese-Knöpfe und nichts wird automatisch vorgelesen.',
@@ -2226,19 +2225,19 @@ const en = {
   'audio.help.quota.shared': 'The owner\'s ElevenLabs credits are used up. The device voice is used until they reset.',
   'lang.name.en': 'English',
   'lang.name.de': 'German',
-  'lang.name.zh': 'Chinese',
   'set.accentDE': 'Germany (DE)',
   'set.accentAT': 'Austria (AT)',
   'set.course': 'Course',
   'set.courseHint': 'Every course has its own vocabulary and progress. Nothing is lost when you switch – you can go back at any time.',
   'set.courseLink': 'Copy the link to the course “{name}”',
   'set.courseLinkCopied': 'Link copied – you can send it to someone.',
+  'course.de-ja': 'Learn Japanese (for German speakers)',
+  'course.de-jaHint': 'Japanese in kana and romaji with German translations',
+  'course.switch.de-ja': 'Deutsch · Learn Japanese',
+  'set.accentJP': 'Japanese',
   'course.de-en': 'Learn English (for German speakers)',
   'course.de-enHint': 'English with German translations',
-  'course.zh-de': '学德语 – Learn German (for Chinese speakers)',
-  'course.zh-deHint': 'German with a Chinese interface and Chinese translations',
-  'course.question': 'Do you speak Chinese and want to learn German?',
-  'course.switch.zh-de': '中文 · 学德语 (German for Chinese speakers)',
+  'course.question': 'Learn another language?',
   'course.switch.de-en': 'Deutsch · Learn English',
   'set.audioMaster': 'Voice output (read aloud)',
   'set.audioMasterHint': 'On: you can have words and sentences read aloud. Off: the app stays completely silent – no read-aloud buttons and nothing is read automatically.',
@@ -2306,13 +2305,16 @@ const en = {
   'set.difficultyHint': 'Applies from the next lesson. If you still know a word in a lesson, tap “Already know” – it is replaced right away. Under Lessons → Coming lessons you can also sort out words in advance.',
 };
 
-// Chinese falls back to English (never to German) for keys that are not translated.
-export const DICTIONARIES = { de, en, zh: { ...en, ...zh } };
+export const DICTIONARIES = { de, en };
 
-export function createTranslator(lang = 'de') {
+// The texts were written for the English course; the Japanese course names its own language instead.
+const forJapanese = (text) => text.replace(/Englisch(?!e Aussprache)/g, 'Japanisch').replace(/englisch(?=(e[nsmr]?)?\b)/g, 'japanisch').replace(/Englische Aussprache/g, 'Japanische Aussprache').replace(/English/g, 'Japanese');
+
+export function createTranslator(lang = 'de', course = 'de-en') {
   const dict = DICTIONARIES[lang] ?? de;
   return (key, vars = {}) => {
-    const text = dict[key] ?? en[key] ?? de[key] ?? key;
+    let text = dict[key] ?? en[key] ?? de[key] ?? key;
+    if (course === 'de-ja' && !/^(course|lang)\./.test(key)) text = forJapanese(text);
     return text.replace(/\{(\w+)\}/g, (m, name) => (name in vars ? String(vars[name]) : m));
   };
 }

@@ -4,8 +4,8 @@
 export const PREFS_KEY = 'english-vocabulary:prefs';
 
 export const DEFAULT_PREFS = Object.freeze({
-  lang: 'de', // UI language: 'de' | 'en' | 'zh'
-  course: 'de-en', // learning course: 'de-en' (English for German speakers) | 'zh-de' (German for Chinese speakers)
+  lang: 'de', // UI language: 'de' | 'en'
+  course: 'de-en', // learning course: 'de-en' (English for German speakers) | 'de-ja' (Japanese for German speakers)
   voiceChoice: 'auto', // 'auto' = use the shared natural voice whenever the server offers it; 'manual' = the user picked a source
   voiceSource: 'shared', // 'shared' (server voice, no account needed) | 'device' | 'elevenlabs' (own key)
   sharedVoice: '', // id of the shared voice, '' = the first one offered by the server

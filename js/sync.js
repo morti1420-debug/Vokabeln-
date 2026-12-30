@@ -154,7 +154,7 @@ export function createSync({ fetchImpl = globalThis.fetch?.bind(globalThis), sto
     async signOut() {
       const s = session();
       writeJson(storage, SESSION_KEY, null);
-      for (const course of ['de-en', 'zh-de']) saveMeta(course, null);
+      for (const course of ['de-en', 'zh-de', 'de-ja']) saveMeta(course, null);
       if (s) call('/auth/v1/logout', { method: 'POST', token: s.accessToken }).catch(() => {});
     },
     // Joins the local state with the cloud state and uploads the result.

@@ -96,13 +96,17 @@ if (!prefs.naturalVoiceReset) {
   savePrefs(prefs);
 }
 {
-  // A link like …/english-vocabulary/?course=zh-de opens the German course for Chinese speakers (with the Chinese interface).
+  // A link like …/english-vocabulary/?course=de-ja opens that course.
   const wanted = new URLSearchParams(location.search).get('course');
   if (wanted && COURSES[wanted] && wanted !== prefs.course) {
     prefs = { ...prefs, course: wanted, lang: COURSES[wanted].defaultUiLang };
     savePrefs(prefs);
   }
   if (wanted) history.replaceState(null, '', location.pathname + location.hash);
+}
+if (!COURSES[prefs.course] || !LANGUAGES[prefs.lang]) {
+  prefs = { ...prefs, course: courseFor(prefs.course).id, lang: LANGUAGES[prefs.lang] ? prefs.lang : 'de' };
+  savePrefs(prefs);
 }
 const course = courseFor(prefs.course);
 const VOCABULARY = course.vocabulary;
@@ -120,9 +124,9 @@ const CATEGORIES = Object.fromEntries(
     },
   ]),
 );
-const TL = course.target; // language that is being learned (en | de)
-const NL = course.native; // language of the translations (de | zh)
-const LOCALES = { de: 'de-DE', en: 'en-GB', zh: 'zh-CN' };
+const TL = course.target; // language that is being learned (en | ja)
+const NL = course.native; // language of the translations (de)
+const LOCALES = { de: 'de-DE', en: 'en-GB' };
 const fmtDay = (key) => formatDay(key, LOCALES[prefs.lang] ?? 'de-DE');
 const vocabById = new Map(VOCABULARY.map((v) => [v.id, v]));
 const knownVocabIds = new Set(vocabById.keys());
@@ -159,7 +163,7 @@ if (storageOk && (state !== loaded.state || loaded.migrated)) {
     saveState(state, localStorage, course.storageKey);
   } catch {}
 }
-let t = createTranslator(prefs.lang);
+let t = createTranslator(prefs.lang, prefs.course);
 const ui = {
   // What is typed in the account form survives the page being drawn again (e.g. after switching to another app).
   accDraft: { email: '', password: '' },
@@ -418,7 +422,7 @@ function reminderSection() {
 function setPrefs(patch) {
   prefs = { ...prefs, ...patch };
   savePrefs(prefs);
-  t = createTranslator(prefs.lang);
+  t = createTranslator(prefs.lang, prefs.course);
   applyLanguage();
   render();
 }
@@ -912,7 +916,7 @@ function viewWordHome() {
         <div class="hero-actions"><button class="btn btn-primary" data-action="start-lesson">${esc(t('act.startLesson', { n: 1 }))}</button></div>
         <p class="muted small" style="margin-top:20px">${esc(t('place.welcome'))} <a href="#/placement">${esc(t('place.open'))}</a></p>
         <p class="muted small" style="margin-top:20px">${esc(t('course.question'))}</p>
-        <div class="hero-actions" style="margin-top:8px"><button class="btn btn-sm" data-action="switch-course" data-id="${otherCourse().id}">${esc(t(`course.switch.${otherCourse().id}`))}</button></div>
+        <div class="hero-actions" style="margin-top:8px">${Object.values(COURSES).filter((c) => c.id !== course.id).map((c) => `<button class="btn btn-sm" data-action="switch-course" data-id="${c.id}">${esc(t(`course.switch.${c.id}`))}</button>`).join('')}</div>
       </section>`;
   }
 
@@ -1103,7 +1107,7 @@ function modeGrid(scope, { sentences = false, title } = {}) {
         ${mode('cards', 'cards', { action: 'start-word-practice' }, n > 0)}
         ${mode('match', 'match', { href: `#/match/${scope}` }, n > 1, n > 1 ? '' : t('train.needTwo'))}
         ${mode('listen', 'listen', { href: `#/listen/${scope}` }, n > 0 && audioOk, audioOk ? '' : t(audioOn() ? 'train.noAudio' : 'train.audioOff'))}
-        ${mode('dictation', 'sentences', { href: `#/dictation/${scope}` }, n > 0 && audioOk, audioOk ? '' : t(audioOn() ? 'train.noAudio' : 'train.audioOff'))}
+        ${course.id === 'de-ja' ? '' : mode('dictation', 'sentences', { href: `#/dictation/${scope}` }, n > 0 && audioOk, audioOk ? '' : t(audioOn() ? 'train.noAudio' : 'train.audioOff'))}
         ${mode('blitz', 'timer', { href: `#/blitz/${scope}` }, n > 0)}
         ${mode('scramble', 'letters', { href: `#/scramble/${scope}` }, scrambleOk, scrambleOk ? '' : t('train.scrambleNeed'))}
         ${mode('memory', 'memory', { href: `#/memory/${scope}` }, n > 2, n > 2 ? '' : t('train.memoryNeed'))}
@@ -1220,7 +1224,7 @@ function viewHardRound(session) {
   const solution = answered
     ? `<span class="card-divider" aria-hidden="true"></span>
        <span class="card-answer" lang="${TL}">${esc(vocab.english)}</span>
-       <span class="card-example" lang="${TL}">${esc(vocab.exampleEn)}</span>
+       <span class="card-example" lang="${TL}">${esc(vocab.exampleEn)}</span>${romajiLine(vocab)}
        <span class="card-example-de" lang="${NL}">${esc(vocab.exampleDe)}</span>
        ${noteLine(vocab)}
        ${audioButtons(vocab)}`
@@ -1831,7 +1835,7 @@ function viewSongCards(id) {
          <span class="card-example-row">
            ${audioOn() ? speakBtn(example.en, 'icon-btn card-example-speak', icon('speaker'), `${t('audio.sentence')}${t('audio.listen')}`, 'exampleEn') : ''}
            <span class="card-example-text">
-             <span class="card-example" lang="${TL}">${esc(example.en)}</span>
+             <span class="card-example" lang="${TL}">${esc(example.en)}</span>${example.en === vocab?.exampleEn ? romajiLine(vocab) : ''}
              ${example.de ? `<span class="card-example-de" lang="${NL}">${esc(example.de)}</span>` : ''}
            </span>
          </span>`
@@ -2111,9 +2115,6 @@ function audioLabel(key) {
 const BUILT_IN_VOICES = [
   { id: 'piper-lessac', name: 'Lessac', gender: 'f', accent: 'US', course: 'de-en' },
   { id: 'piper-ryan', name: 'Ryan', gender: 'm', accent: 'US', course: 'de-en' },
-  { id: 'piper-thorsten', name: 'Thorsten', gender: 'm', accent: 'DE', course: 'zh-de' },
-  { id: 'piper-ramona', name: 'Ramona', gender: 'f', accent: 'DE', course: 'zh-de' },
-  { id: 'piper-kerstin', name: 'Kerstin', gender: 'f', accent: 'DE', course: 'zh-de' },
 ];
 
 function readSharedInfo() {
@@ -2137,6 +2138,8 @@ function activeSource() {
 
 // What the user has selected (or what the automatic mode selects for them).
 function chosenSource() {
+  // No recordings exist for Japanese: the device's Japanese voice speaks.
+  if (course.id === 'de-ja') return 'device';
   if (prefs.voiceChoice === 'manual') return prefs.voiceSource;
   if (prefs.elevenKey && prefs.voiceSource === 'elevenlabs') return 'elevenlabs';
   return 'shared';
@@ -2200,6 +2203,7 @@ function audioButtons(vocab, sentenceFirst = false) {
     ${available ? '' : `<p id="no-voice" class="card-hint">${esc(t(speaker.supported ? 'audio.noVoice' : 'audio.unsupported'))}</p>`}`;
 }
 
+const romajiLine = (v) => (v?.exampleRomaji ? `<span class="card-note" lang="ja-Latn">${esc(v.exampleRomaji)}</span>` : '');
 // A short note only for words with several meanings. (Word type and level are never shown on the card.)
 const noteLine = (v) => (v.note ? `<span class="card-note" lang="${NL}">${esc(v.note)}</span>` : '');
 // "Nicht verwechseln": the look-alike words with their meaning – only where the word has no note of its own.
@@ -2248,7 +2252,7 @@ function studyCard({ vocab, direction: _saved, label, done, total, showKnown, to
        <span class="card-example-row">
          ${audioOn() ? `<button class="icon-btn card-example-speak" data-action="speak" data-field="exampleEn" data-id="${vocab.id}" aria-label="${esc(t('audio.sentence'))}${esc(t('audio.listen'))}">${icon('speaker')}</button>` : ''}
          <span class="card-example-text">
-           <span class="card-example" lang="${TL}">${esc(vocab.exampleEn)}</span>
+           <span class="card-example" lang="${TL}">${esc(vocab.exampleEn)}</span>${romajiLine(vocab)}
            <span class="card-example-de" lang="${NL}">${esc(vocab.exampleDe)}</span>
          </span>
        </span>
@@ -2283,7 +2287,7 @@ function studyCard({ vocab, direction: _saved, label, done, total, showKnown, to
       ${typeResult}
       <span class="card-de${textCls}" lang="${NL}">${esc(german)}</span>
       <span class="card-divider is-between" aria-hidden="true"></span>
-      <span class="card-answer${textCls}" lang="${TL}">${esc(english)}</span>
+      <span class="card-answer${textCls}" lang="${TL}">${esc(english)}</span>${sentence ? romajiLine(vocab) : ''}
       ${details}
       ${audioButtons(vocab, sentence)}
     </div>`;
@@ -3147,7 +3151,7 @@ function solutionBlock(v) {
       <span class="card-de" lang="${NL}">${esc(v.german)}</span>
       <span class="card-answer" lang="${TL}">${esc(v.english)}</span>
       <span class="card-divider" aria-hidden="true"></span>
-      <span class="card-example" lang="${TL}">${esc(v.exampleEn)}</span>
+      <span class="card-example" lang="${TL}">${esc(v.exampleEn)}</span>${romajiLine(v)}
       <span class="card-example-de" lang="${NL}">${esc(v.exampleDe)}</span>
       ${noteLine(v)}
       ${audioButtons(v)}
@@ -3943,7 +3947,6 @@ function elevenTestBlock() {
   return `<div class="hero-actions" style="margin-top:8px"><button class="btn btn-sm" data-action="test-eleven" ${r?.state === 'running' ? 'disabled' : ''}>${esc(t('set.elevenTest'))}</button></div>${testResult(r)}`;
 }
 
-const otherCourse = () => Object.values(COURSES).find((c) => c.id !== course.id);
 
 function switchCourse(id) {
   setPrefs({ course: id, lang: courseFor(id).defaultUiLang });
@@ -5502,7 +5505,7 @@ window.addEventListener('storage', (event) => {
   if (!event.key?.startsWith('english-vocabulary')) return;
   state = loadState(undefined, now(), course).state;
   prefs = loadPrefs();
-  t = createTranslator(prefs.lang);
+  t = createTranslator(prefs.lang, prefs.course);
   applyLanguage();
   render();
 });

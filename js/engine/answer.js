@@ -20,10 +20,7 @@ export function normalize(text, lang) {
     s = s.replace(/^to /, '');
   } else if (lang === 'de') {
     s = s.replace(GERMAN_ARTICLE, '');
-  } else if (lang === 'zh') {
-    s = s.replace(/\s+/g, ''); // Chinese is written without spaces
   }
-  // 'de-target': German words that are being learned – the article is part of the word and must be typed.
   return s.trim();
 }
 
@@ -57,9 +54,8 @@ function splitMeanings(text) {
 }
 
 // Direction 'de-en' = native prompt → answer in the language being learned.
-// Entries of the Chinese course (vocab.course === 'zh-de') are answered in German (with article) or in Chinese.
 export function targetLanguage(direction, vocab = null) {
-  if (vocab?.course === 'zh-de') return direction === 'de-en' ? 'de-target' : 'zh';
+  if (vocab?.course === 'de-ja') return direction === 'de-en' ? 'ja' : 'de';
   return direction === 'de-en' ? 'en' : 'de';
 }
 

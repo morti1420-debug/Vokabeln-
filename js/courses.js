@@ -1,10 +1,10 @@
 // Learning courses. Every course has its own vocabulary, its own saved progress and its own voice language.
 //  - de-en: German speakers learn English (the original course)
-//  - zh-de: Chinese speakers learn German ("学德语")
+//  - de-ja: German speakers learn Japanese (kana + romaji, device voice)
 // Historical naming in the engine: `english` = the word in the language being learned, `german` = the native translation.
 
 import { CATEGORIES, DAY_ONE_IDS, RENAMED_IDS, VOCABULARY } from '../data/vocabulary.js';
-import { CATEGORIES_ZH, DAY_ONE_IDS_ZH, VOCABULARY_ZH } from '../data/vocabulary-zh.js';
+import { CATEGORIES_JA, DAY_ONE_IDS_JA, VOCABULARY_JA } from '../data/vocabulary-ja.js';
 
 export const COURSES = Object.freeze({
   'de-en': {
@@ -25,22 +25,19 @@ export const COURSES = Object.freeze({
     ],
     brand: 'English Vocabulary',
   },
-  'zh-de': {
-    id: 'zh-de',
-    target: 'de',
-    native: 'zh',
-    vocabulary: VOCABULARY_ZH,
-    categories: CATEGORIES_ZH,
-    dayOne: DAY_ONE_IDS_ZH,
-    storageKey: 'english-vocabulary:state:zh-de',
-    defaultUiLang: 'zh',
-    defaultAccent: 'de-DE',
-    defaultDifficulty: 'easy', // beginners start with the basics
-    accents: [
-      { value: 'de-DE', label: 'set.accentDE' },
-      { value: 'de-AT', label: 'set.accentAT' },
-    ],
-    brand: '学德语 · Deutsch lernen',
+  'de-ja': {
+    id: 'de-ja',
+    target: 'ja',
+    native: 'de',
+    vocabulary: VOCABULARY_JA,
+    categories: CATEGORIES_JA,
+    dayOne: DAY_ONE_IDS_JA,
+    storageKey: 'english-vocabulary:state:de-ja',
+    defaultUiLang: 'de',
+    defaultAccent: 'ja-JP',
+    defaultDifficulty: 'easy',
+    accents: [{ value: 'ja-JP', label: 'set.accentJP' }],
+    brand: '日本語 · Japanisch lernen',
   },
 });
 

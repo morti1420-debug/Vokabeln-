@@ -13,7 +13,7 @@ export const PUZZLE_MAX_WORDS = 9;
 export function puzzleParts(sentence, { lowerFirst = true } = {}) {
   const text = String(sentence ?? '').trim();
   if (!text || /\s[–—-]\s/.test(text) || /[.!?]\s/.test(text)) return null;
-  const end = /[.!?]$/.test(text) ? text.at(-1) : '';
+  const end = /[.!?。？！]$/.test(text) ? text.at(-1) : '';
   const words = text
     .slice(0, end ? -1 : undefined)
     .split(/\s+/)
@@ -26,7 +26,7 @@ export function puzzleParts(sentence, { lowerFirst = true } = {}) {
   return { words, end };
 }
 
-const partsOptions = (v) => ({ lowerFirst: v.course !== 'zh-de' });
+const partsOptions = () => ({ lowerFirst: true });
 
 export function puzzleEligible(vocabulary, ids) {
   const set = new Set(ids);
