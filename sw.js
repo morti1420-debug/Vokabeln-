@@ -1,5 +1,5 @@
 // App-shell cache so the app opens and works fully offline. Bump VERSION on every release.
-const VERSION = 'ev-v89';
+const VERSION = 'ev-v90';
 const ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,7 @@ const ASSETS = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './data/vocabulary.js',
-  './data/vocabulary-zh.js',
+  './data/vocabulary-ja.js',
   './data/sentence-alternatives.js',
   './data/topics.js',
   './data/vocabulary-topics.js',
@@ -27,7 +27,6 @@ const ASSETS = [
   './js/version.js',
   './js/audio.js',
   './js/courses.js',
-  './js/i18n-zh.js',
   './js/i18n.js',
   './js/prefs.js',
   './js/tts.js',
